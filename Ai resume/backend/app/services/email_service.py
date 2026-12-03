@@ -32,6 +32,12 @@ class SMTPEmailService:
         Generates and dispatches a formal interview appointment email.
         """
         subject = f"Formal Interview Invitation: {job_title} at {company_name}"
+        notes_html = (
+            f'<div class="notes-box"><strong>Preparation Notes from Recruiter:</strong><br>{preparation_notes}</div>'
+            if preparation_notes
+            else ""
+        )
+        notes_text = f"Preparation Notes: {preparation_notes}" if preparation_notes else ""
         
         # HTML Email Body
         html_content = f"""
@@ -98,7 +104,7 @@ class SMTPEmailService:
         <a href="{meeting_link}" class="btn">Join Interview Meeting</a>
       </div>
 
-      {f'<div class="notes-box"><strong>Preparation Notes from Recruiter:</strong><br>{preparation_notes}</div>' if preparation_notes else ''}
+      {notes_html}
 
       <div class="message" style="margin-bottom: 0;">
         Please make sure to test your audio, camera, and internet connection ahead of time. If you need to reschedule or have any questions, please reply directly or reach out through the candidate portal.
@@ -125,7 +131,7 @@ Interview Details:
 - Time: {interview_time}
 - Meeting Link / Venue: {meeting_link}
 
-{f"Preparation Notes: {preparation_notes}" if preparation_notes else ""}
+{notes_text}
 
 Please join the meeting link at your scheduled time:
 {meeting_link}
@@ -516,6 +522,17 @@ Sent automatically via {settings.PROJECT_NAME}.
 
         subject = f"Confirmed: {interview_title} ({date_str})"
         formatted_notes = (notes or "").replace("\n", "<br>")
+        calendar_btn_html = (
+            f'<a href="{calendar_event_url}" class="btn-cal">📅 Add to Google Calendar</a>'
+            if calendar_event_url
+            else ""
+        )
+        notes_card_html = (
+            f'<div class="notes-box"><strong>Agenda & Preparation Notes from Recruiter:</strong><br>{formatted_notes}</div>'
+            if notes
+            else ""
+        )
+        notes_plain_section = f"Agenda / Notes:\n{notes}\n" if notes else ""
 
         # HTML Email Content
         html_content = f"""
@@ -591,10 +608,10 @@ Sent automatically via {settings.PROJECT_NAME}.
 
       <div class="cta-container">
         <a href="{meeting_link}" class="btn-meet">🎥 Join Video Call (Google Meet)</a>
-        {f'<a href="{calendar_event_url}" class="btn-cal">📅 Add to Google Calendar</a>' if calendar_event_url else ''}
+        {calendar_btn_html}
       </div>
 
-      {f'<div class="notes-box"><strong>Agenda & Preparation Notes from Recruiter:</strong><br>{formatted_notes}</div>' if notes else ''}
+      {notes_card_html}
 
       <div class="intro" style="font-size: 13px; color: #64748b; margin-bottom: 0;">
         💡 <strong>Tips:</strong> An interactive calendar invite (<code>invite.ics</code>) has been attached to this email. Please click the attachment to automatically sync the session into your Google Calendar, Outlook, or Apple Calendar.
@@ -625,7 +642,7 @@ Session Details:
 - Duration: {duration_minutes} Minutes
 - Google Meet Video Call: {meeting_link}
 
-{f"Agenda / Notes:\n{notes}\n" if notes else ""}
+{notes_plain_section}
 Please click the meeting link at your scheduled time:
 {meeting_link}
 

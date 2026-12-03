@@ -625,7 +625,8 @@ def save_builder_resume(
             inst = edu.get("institution", "")
             year = edu.get("year", "")
             gpa = edu.get("gpa", "")
-            lines.append(f"{degree} - {inst} ({year}) {f'GPA: {gpa}' if gpa else ''}")
+            gpa_str = f"GPA: {gpa}" if gpa else ""
+            lines.append(f"{degree} - {inst} ({year}) {gpa_str}".strip())
 
     # Skills aggregation
     all_skills = []
