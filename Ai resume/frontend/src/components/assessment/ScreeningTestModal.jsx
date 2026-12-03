@@ -36,6 +36,7 @@ import CodeSandboxEditor from './CodeSandboxEditor';
 import VoiceVivaRecorder from './VoiceVivaRecorder';
 import VideoPitchRecorder from './VideoPitchRecorder';
 import { jobService } from '../../services/jobService';
+import { resolveMediaUrl } from '../../services/api';
 
 export default function ScreeningTestModal({
   isOpen,
@@ -845,7 +846,7 @@ export default function ScreeningTestModal({
                   <div className="p-2.5 rounded-xl bg-purple-950/40 border border-purple-800/60 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <span className="text-xs text-purple-200 font-medium">Recorded Oral Viva Audio:</span>
                     <audio
-                      src={testResult.viva_audio_url.startsWith('http') ? testResult.viva_audio_url : `http://127.0.0.1:8000${testResult.viva_audio_url}`}
+                      src={resolveMediaUrl(testResult.viva_audio_url)}
                       controls
                       className="h-8 max-w-full sm:max-w-xs"
                     />

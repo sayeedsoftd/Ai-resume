@@ -23,7 +23,7 @@ import {
   ArrowRight,
   RefreshCw,
 } from 'lucide-react';
-import api from '../services/api';
+import api, { resolveMediaUrl } from '../services/api';
 import { kycService } from '../services/kycService';
 import { jobService } from '../services/jobService';
 import { notificationService } from '../services/notificationService';
@@ -854,7 +854,7 @@ export default function AdminDashboard({ defaultTab = 'overview' }) {
                     {selectedKyc.nid_doc_path}
                   </span>
                   <a
-                    href={`http://localhost:8000/${selectedKyc.nid_doc_path}`}
+                    href={resolveMediaUrl(selectedKyc.nid_doc_path)}
                     target="_blank"
                     rel="noreferrer"
                     className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline shrink-0"
@@ -873,7 +873,7 @@ export default function AdminDashboard({ defaultTab = 'overview' }) {
                     {selectedKyc.selfie_path}
                   </span>
                   <a
-                    href={`http://localhost:8000/${selectedKyc.selfie_path}`}
+                    href={resolveMediaUrl(selectedKyc.selfie_path)}
                     target="_blank"
                     rel="noreferrer"
                     className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline shrink-0"

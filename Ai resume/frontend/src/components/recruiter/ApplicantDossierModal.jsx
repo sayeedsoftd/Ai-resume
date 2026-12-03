@@ -49,6 +49,7 @@ import {
 import Button from '../ui/Button';
 import Badge from '../ui/Badge';
 import { jobService } from '../../services/jobService';
+import { resolveMediaUrl } from '../../services/api';
 import ScheduleInterviewModal from './ScheduleInterviewModal';
 import SalaryBenchmarkWidget from './SalaryBenchmarkWidget';
 import OfferLetterModal from './OfferLetterModal';
@@ -444,7 +445,7 @@ export default function ApplicantDossierModal({
   };
 
   const resumeUrl = resume?.file_path
-    ? `http://127.0.0.1:8000/uploads/resumes/${resume.file_path.split('/').pop().split('\\').pop()}`
+    ? resolveMediaUrl(`/uploads/resumes/${resume.file_path.split('/').pop().split('\\').pop()}`)
     : null;
 
   return (
@@ -918,7 +919,7 @@ export default function ApplicantDossierModal({
                   <div className="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
                     {vivaAudioUrl && (
                       <audio
-                        src={vivaAudioUrl.startsWith('http') ? vivaAudioUrl : `http://127.0.0.1:8000${vivaAudioUrl}`}
+                        src={resolveMediaUrl(vivaAudioUrl)}
                         controls
                         className="h-8 max-w-[190px]"
                       />
@@ -2119,7 +2120,7 @@ export default function ApplicantDossierModal({
                   </div>
                   {vivaAudioUrl && (
                     <a
-                      href={vivaAudioUrl.startsWith('http') ? vivaAudioUrl : `http://127.0.0.1:8000${vivaAudioUrl}`}
+                      href={resolveMediaUrl(vivaAudioUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-1"
@@ -2131,7 +2132,7 @@ export default function ApplicantDossierModal({
 
                 {vivaAudioUrl ? (
                   <audio
-                    src={vivaAudioUrl.startsWith('http') ? vivaAudioUrl : `http://127.0.0.1:8000${vivaAudioUrl}`}
+                    src={resolveMediaUrl(vivaAudioUrl)}
                     controls
                     className="w-full h-10 rounded-lg"
                   />
@@ -2250,7 +2251,7 @@ export default function ApplicantDossierModal({
 
                   {videoPitchUrl && (
                     <a
-                      href={videoPitchUrl.startsWith('http') ? videoPitchUrl : `http://127.0.0.1:8000${videoPitchUrl}`}
+                      href={resolveMediaUrl(videoPitchUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-800 shadow-xs"
@@ -2272,7 +2273,7 @@ export default function ApplicantDossierModal({
                       controls
                       playsInline
                       className="w-full max-h-[420px] rounded-xl object-contain bg-black shadow-lg border border-slate-800"
-                      src={videoPitchUrl.startsWith('http') ? videoPitchUrl : `http://127.0.0.1:8000${videoPitchUrl}`}
+                      src={resolveMediaUrl(videoPitchUrl)}
                     />
                     <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
                       <span className="flex items-center gap-1.5">

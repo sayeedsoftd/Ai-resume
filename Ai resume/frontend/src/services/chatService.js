@@ -1,4 +1,4 @@
-import api from './api';
+import api, { API_ORIGIN } from './api';
 
 export const chatService = {
   async getConversations() {
@@ -30,15 +30,13 @@ export const chatService = {
   },
 
   getWebSocketUrl(userId) {
-    const loc = window.location;
-    const protocol = loc.protocol === 'https:' ? 'wss:' : 'ws:';
-    // Backend API typically runs on localhost:8000
-    const host =
-      import.meta.env.VITE_WS_URL ||
-      (loc.hostname === 'localhost' || loc.hostname === '127.0.0.1'
-        ? `${loc.hostname}:8000`
-        : loc.host);
-    return `${protocol}//${host}/api/v1/chat/ws/${userId}`;
+    if (import.meta.env.VITE_WS_URL) {
+      const loc = window.location;
+      const protocol = loc.protocol === 'https:' ? 'wss:' : 'ws:';
+      return `${protocol}//${import.meta.env.VITE_WS_URL}/api/v1/chat/ws/${userId}`;
+    }
+    const wsOrigin = API_ORIGIN.replace(/^http(s?):/, 'ws$1:');
+    return `${wsOrigin}/api/v1/chat/ws/${userId}`;
   },
 
   createChatWebSocket(userId, onMessage, onStatusChange = null) {

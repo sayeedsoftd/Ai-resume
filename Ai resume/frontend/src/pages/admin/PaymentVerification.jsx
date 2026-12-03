@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { subscriptionService } from '../../services/subscriptionService';
+import { resolveMediaUrl } from '../../services/api';
 import { useNotifications } from '../../context/NotificationContext';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
@@ -71,10 +72,7 @@ export default function PaymentVerification() {
   };
 
   const handleOpenDocPreview = (payment) => {
-    let url = payment.kyc_document_url || '';
-    if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
-      url = `http://127.0.0.1:8000/${url.replace(/^\/+/, '')}`;
-    }
+    const url = resolveMediaUrl(payment.kyc_document_url || '');
     setPreviewDocUrl(url);
     setPreviewDocTitle(`${payment.user?.full_name || 'User'} - KYC Document`);
   };

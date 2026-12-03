@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
+import { resolveMediaUrl } from '../../services/api';
 
 const Navbar = () => {
   const {
@@ -223,9 +224,7 @@ const Navbar = () => {
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-xs shadow-sm overflow-hidden">
                   {user?.photo_url || user?.avatar_url || user?.profile_picture ? (
                     <img
-                      src={(user.photo_url || user.avatar_url || user.profile_picture).startsWith('http')
-                        ? (user.photo_url || user.avatar_url || user.profile_picture)
-                        : `http://localhost:8000${user.photo_url || user.avatar_url || user.profile_picture}`}
+                      src={resolveMediaUrl(user.photo_url || user.avatar_url || user.profile_picture)}
                       alt={user?.full_name || 'Avatar'}
                       className="w-full h-full object-cover"
                     />

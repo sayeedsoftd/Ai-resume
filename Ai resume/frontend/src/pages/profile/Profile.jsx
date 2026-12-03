@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { authService } from '../../services/authService';
+import { resolveMediaUrl } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import Card from '../../components/ui/Card';
 import Input from '../../components/ui/Input';
@@ -370,7 +371,7 @@ const Profile = () => {
               <div className="w-24 h-24 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center overflow-hidden shadow-sm">
                 {photoUrl ? (
                   <img
-                    src={photoUrl.startsWith('http') ? photoUrl : `http://localhost:8000${photoUrl}`}
+                    src={resolveMediaUrl(photoUrl)}
                     alt="Profile Avatar"
                     className="w-full h-full object-cover"
                   />
@@ -712,7 +713,7 @@ const Profile = () => {
 
               {photoUrl && (
                 <img
-                  src={photoUrl.startsWith('http') ? photoUrl : `http://localhost:8000${photoUrl}`}
+                  src={resolveMediaUrl(photoUrl)}
                   alt="Candidate"
                   className="w-20 h-20 rounded-xl object-cover border border-slate-300"
                 />

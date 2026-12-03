@@ -54,9 +54,17 @@ def get_public_badge_verification(
     headline = profile.headline if profile and profile.headline else "Certified Top Performer"
 
     # Base URL for public verification link
-    host = request.headers.get("host") or "localhost:5173"
-    scheme = "https" if request.url.scheme == "https" or "https" in request.headers.get("x-forwarded-proto", "") else "http"
-    verification_url = f"{scheme}://{host}/verify/{badge.badge_id}"
+    from app.core.config import settings
+    origin = (request.headers.get("origin") or "").rstrip("/")
+    if settings.FRONTEND_URL:
+        base_frontend_url = settings.FRONTEND_URL.rstrip("/")
+    elif origin:
+        base_frontend_url = origin
+    else:
+        host = request.headers.get("host") or "localhost:5173"
+        scheme = "https" if request.url.scheme == "https" or "https" in request.headers.get("x-forwarded-proto", "") else "http"
+        base_frontend_url = f"{scheme}://{host}"
+    verification_url = f"{base_frontend_url}/verify/{badge.badge_id}"
 
     raw_ats = float(badge.ats_score or badge.score_achieved or 70.0)
     raw_composite = float(badge.score_achieved or badge.ats_score or 70.0)

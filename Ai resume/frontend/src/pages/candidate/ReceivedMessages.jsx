@@ -23,6 +23,7 @@ import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import { useAuth } from '../../context/AuthContext';
 import { chatService } from '../../services/chatService';
+import { resolveMediaUrl } from '../../services/api';
 
 export default function ReceivedMessages() {
   const { user } = useAuth();
@@ -461,11 +462,7 @@ export default function ReceivedMessages() {
                       <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-xs shadow-xs overflow-hidden">
                         {c.partner_avatar ? (
                           <img
-                            src={
-                              c.partner_avatar.startsWith('http')
-                                ? c.partner_avatar
-                                : `http://localhost:8000${c.partner_avatar}`
-                            }
+                            src={resolveMediaUrl(c.partner_avatar)}
                             alt={c.partner_name}
                             className="w-full h-full object-cover"
                           />
@@ -542,11 +539,7 @@ export default function ReceivedMessages() {
                     <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-xs shadow-xs overflow-hidden">
                       {selectedPartner.partner_avatar ? (
                         <img
-                          src={
-                            selectedPartner.partner_avatar.startsWith('http')
-                              ? selectedPartner.partner_avatar
-                              : `http://localhost:8000${selectedPartner.partner_avatar}`
-                          }
+                          src={resolveMediaUrl(selectedPartner.partner_avatar)}
                           alt={selectedPartner.partner_name}
                           className="w-full h-full object-cover"
                         />

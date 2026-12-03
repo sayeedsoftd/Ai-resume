@@ -3,6 +3,7 @@ import { X, Award, CheckCircle2, Clock, Sparkles, Building, AlertCircle } from '
 import Button from '../ui/Button';
 import Badge from '../ui/Badge';
 import { jobService } from '../../services/jobService';
+import { resolveMediaUrl } from '../../services/api';
 
 export default function SubmissionReviewModal({ isOpen, onClose, submissionId }) {
   const [loading, setLoading] = useState(true);
@@ -133,7 +134,7 @@ export default function SubmissionReviewModal({ isOpen, onClose, submissionId })
 
                   {data.viva_audio_url && (
                     <audio
-                      src={data.viva_audio_url.startsWith('http') ? data.viva_audio_url : `http://127.0.0.1:8000${data.viva_audio_url}`}
+                      src={resolveMediaUrl(data.viva_audio_url)}
                       controls
                       className="w-full h-8"
                     />
