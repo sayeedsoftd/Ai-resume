@@ -43,6 +43,8 @@ class ResumeUploadResponse(BaseModel):
     suggestions: Optional[List[str]] = None
     learning_recommendations: Optional[List[Dict[str, str]]] = None
     target_job_description: Optional[str] = None
+    badge_unlocked: Optional[bool] = False
+    badge_details: Optional[Dict[str, Any]] = None
     created_at: datetime
     message: str = "Resume successfully ingested, categorized via AI, and evaluated."
 

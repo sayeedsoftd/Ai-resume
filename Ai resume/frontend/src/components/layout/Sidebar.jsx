@@ -53,7 +53,7 @@ const Sidebar = () => {
 
   const userRole = user?.role?.toUpperCase();
   const isRecruiterUser = userRole === 'RECRUITER' || userRole === 'SUBSCRIBER' || isSubscriber || isRecruiter || viewMode === 'recruiter';
-  const isSuperAdminUser = userRole === 'SUPER_ADMIN' || isSuperAdmin;
+  const isSuperAdminUser = userRole === 'SUPER_ADMIN' || userRole === 'ADMIN' || isSuperAdmin;
 
   // Sync unread counts and applications count from API with exact database precision
   useEffect(() => {
@@ -244,7 +244,8 @@ const Sidebar = () => {
       if (item.tabKey === 'overview') {
         return (
           (location.pathname === '/admin' && (!currentTab || currentTab === 'overview')) ||
-          location.pathname === '/admin/overview'
+          location.pathname === '/admin/overview' ||
+          location.pathname === '/admin/dashboard'
         );
       }
       if (item.tabKey === 'kyc') {

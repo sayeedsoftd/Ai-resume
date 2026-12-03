@@ -13,6 +13,13 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    host: true,
+    strictPort: true, // Guarantees Vite will NEVER automatically switch to 5174
+    host: '127.0.0.1', // Binds cleanly to 127.0.0.1 / localhost
+    open: false,
+    cors: true,
+  },
+  preview: {
+    port: 5173,
+    strictPort: true,
   },
 });

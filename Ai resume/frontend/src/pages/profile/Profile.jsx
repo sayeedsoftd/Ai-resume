@@ -27,6 +27,7 @@ import {
   Github,
 } from 'lucide-react';
 import GitHubSyncModal from '../../components/candidate/GitHubSyncModal';
+import VerifiedBadgeWidget from '../../components/candidate/VerifiedBadgeWidget';
 
 const Profile = () => {
   const { user, refreshUser, isVerified } = useAuth();
@@ -307,6 +308,9 @@ const Profile = () => {
           </Button>
         </div>
       </div>
+
+      {/* 🏅 Verified Talent Badge & 70% ATS Gatekeeper Widget */}
+      <VerifiedBadgeWidget />
 
       {/* 🐙 1-Click GitHub Profile Auto-Sync Banner */}
       <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-500/30 shadow-lg">

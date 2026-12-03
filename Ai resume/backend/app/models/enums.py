@@ -7,6 +7,7 @@ class UserRole(str, enum.Enum):
     SUBSCRIBER = "SUBSCRIBER"
     RECRUITER = "RECRUITER"
     SUPER_ADMIN = "SUPER_ADMIN"
+    ADMIN = "SUPER_ADMIN"
 
 
 class PaymentMethod(str, enum.Enum):

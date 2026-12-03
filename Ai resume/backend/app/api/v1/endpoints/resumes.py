@@ -224,6 +224,33 @@ def upload_and_parse_resume(
     except Exception as e:
         logger.warning(f"Could not enqueue background matching task: {e}")
 
+    # 7. Evaluate and sync candidate 80% ATS Verified Talent Badge
+    badge_unlocked = False
+    badge_info = None
+    try:
+        from app.services.badge_service import BadgeService
+        badge = BadgeService.issue_or_update_ats_badge(
+            db=db,
+            candidate_id=current_user.id,
+            ats_score=final_ats_score,
+            verified_skills=combined_skills,
+            track_title="Full-Stack Web & AI Engineering",
+        )
+        if badge and final_ats_score >= 70.0:
+            badge_unlocked = True
+            badge_info = {
+                "badge_id": badge.badge_id,
+                "is_verified": True,
+                "ats_score": badge.ats_score,
+                "exam_mark": badge.exam_mark,
+                "score": badge.score_achieved,
+                "percentile": badge.percentile,
+                "track_title": badge.track_title,
+                "issued_at": badge.issued_at.isoformat() if badge.issued_at else None,
+            }
+    except Exception as e:
+        logger.warning(f"Could not evaluate verified talent badge after resume upload: {e}")
+
     return ResumeUploadResponse(
         id=resume.id,
         user_id=resume.user_id,
@@ -231,6 +258,8 @@ def upload_and_parse_resume(
         version=resume.version,
         is_primary=resume.is_primary,
         ats_score=final_ats_score,
+        badge_unlocked=badge_unlocked,
+        badge_details=badge_info,
         extracted_skills=combined_skills,
         experience_years=exp_years,
         pipeline_stage="Stage 4: Completed",

@@ -2,32 +2,41 @@ import api from './api';
 
 export const authService = {
   async login(email, password) {
-    const response = await api.post('/auth/login', {
-      email,
-      password,
-    });
+    const response = await api.post(
+      '/auth/login',
+      { email, password },
+      { timeout: 10000 }
+    );
     return response.data;
   },
 
   async register(userData) {
-    const response = await api.post('/auth/register', {
-      email: userData.email,
-      password: userData.password,
-      full_name: userData.full_name || userData.name,
-    });
+    const response = await api.post(
+      '/auth/register',
+      {
+        email: userData.email,
+        password: userData.password,
+        full_name: userData.full_name || userData.name,
+      },
+      { timeout: 10000 }
+    );
     return response.data;
   },
 
   async googleLogin(credentialOrToken) {
-    const response = await api.post('/auth/google', {
-      credential: credentialOrToken,
-      token: credentialOrToken,
-    });
+    const response = await api.post(
+      '/auth/google',
+      {
+        credential: credentialOrToken,
+        token: credentialOrToken,
+      },
+      { timeout: 10000 }
+    );
     return response.data;
   },
 
   async getCurrentUser() {
-    const response = await api.get('/auth/me');
+    const response = await api.get('/auth/me', { timeout: 10000 });
     return response.data;
   },
 

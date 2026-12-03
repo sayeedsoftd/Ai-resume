@@ -63,6 +63,7 @@ api_router.include_router(candidate_inquiries.router, prefix="/candidate/inquiri
 
 # Public Credential Verification & Candidate Badges
 api_router.include_router(verified_badges.public_router, prefix="/public", tags=["Public Verification"])
+api_router.include_router(verified_badges.public_router, prefix="", tags=["Public Verification (Direct)"])
 api_router.include_router(verified_badges.candidate_router, prefix="/candidate", tags=["Candidate Verified Badges"])
 
 # Employer Branding & Public Company Profiles

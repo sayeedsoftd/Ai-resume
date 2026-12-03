@@ -19,6 +19,8 @@ class TokenResponse(BaseModel):
     role: str
     user_id: int
     full_name: str
+    email: Optional[str] = None
+    is_admin: bool = False
     is_verified_badge: bool
 
 

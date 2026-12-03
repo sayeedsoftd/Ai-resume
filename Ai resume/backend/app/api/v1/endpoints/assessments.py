@@ -1051,21 +1051,16 @@ def submit_job_assessment(
         db.commit()
         db.refresh(application)
 
-    # Automatic Verified Talent Badge Generation for Top Performers (Score >= 80%)
-    if float(submission.total_test_score or 0.0) >= 80.0 and not is_suspicious:
+    # Verified Talent Badge Addition for Proctored Assessments
+    if not is_suspicious:
         try:
-            BadgeService.issue_badge_if_eligible(
+            BadgeService.update_badge_with_exam_score(
                 db=db,
                 candidate_id=current_user.id,
-                score=float(submission.total_test_score),
-                skill_domain=job.title,
-                job_id=job.id,
-                application_id=application.id if application else None,
-                submission_id=submission.id,
-                verified_skills=job.required_skills or [],
+                exam_score=float(submission.total_test_score or 0.0),
             )
         except Exception as badge_err:
-            logger.warning(f"Could not auto-generate badge for candidate #{current_user.id}: {badge_err}")
+            logger.warning(f"Could not update badge with exam score for candidate #{current_user.id}: {badge_err}")
 
     # Dispatch notifications
     try:

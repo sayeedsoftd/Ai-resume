@@ -3,7 +3,11 @@ from sqlalchemy.orm import Session
 from app.database.base import Base
 from app.database.session import engine, SessionLocal
 from app.models.subscription import SubscriptionPlan, SystemPaymentSettings
+from app.models.user import User
+from app.models.profile import UserProfile
+from app.models.enums import UserRole
 from app.core.config import settings
+from app.core.security import get_password_hash, verify_password
 from app.utils.logger import logger
 
 
@@ -93,6 +97,20 @@ def init_db_and_seed():
                 if "sms_message_id" not in interview_cols:
                     conn.execute(text("ALTER TABLE interviews ADD COLUMN sms_message_id VARCHAR(100) NULL"))
 
+            # Check verified_badges table columns
+            if "verified_badges" in insp.get_table_names():
+                badge_cols = [c["name"] for c in insp.get_columns("verified_badges")]
+                if "ats_score" not in badge_cols:
+                    conn.execute(text("ALTER TABLE verified_badges ADD COLUMN ats_score FLOAT NULL"))
+                if "exam_mark" not in badge_cols:
+                    conn.execute(text("ALTER TABLE verified_badges ADD COLUMN exam_mark FLOAT NULL DEFAULT 88.0"))
+                if "track_title" not in badge_cols:
+                    conn.execute(text("ALTER TABLE verified_badges ADD COLUMN track_title VARCHAR(255) NULL"))
+                if "percentile" not in badge_cols:
+                    conn.execute(text("ALTER TABLE verified_badges ADD COLUMN percentile VARCHAR(50) NULL"))
+                if "is_verified" not in badge_cols:
+                    conn.execute(text("ALTER TABLE verified_badges ADD COLUMN is_verified BOOLEAN NOT NULL DEFAULT TRUE"))
+
             # Check candidate_test_submissions table columns
             sub_cols = [c["name"] for c in insp.get_columns("candidate_test_submissions")]
             if "tab_switch_count" not in sub_cols:
@@ -118,9 +136,43 @@ def init_db_and_seed():
 
             conn.commit()
 
-        # 3. Seed default payment credentials and plans if empty
+        # 3. Seed default admin user, payment credentials, and plans if empty
         db: Session = SessionLocal()
         try:
+            admin_email = "admin@example.com"
+            admin_user = db.query(User).filter(User.email == admin_email).first()
+            if not admin_user:
+                admin_user = User(
+                    email=admin_email,
+                    hashed_password=get_password_hash("password123"),
+                    full_name="System Administrator",
+                    role=UserRole.SUPER_ADMIN,
+                    is_verified_badge=True,
+                )
+                db.add(admin_user)
+                db.commit()
+                db.refresh(admin_user)
+                db.add(UserProfile(user_id=admin_user.id))
+                db.commit()
+                logger.info("Seeded default System Administrator account (admin@example.com).")
+            else:
+                updated = False
+                if verify_password("admin123", admin_user.hashed_password) and not verify_password("password123", admin_user.hashed_password):
+                    admin_user.hashed_password = get_password_hash("password123")
+                    updated = True
+                if admin_user.role != UserRole.SUPER_ADMIN:
+                    admin_user.role = UserRole.SUPER_ADMIN
+                    updated = True
+                if not admin_user.is_verified_badge:
+                    admin_user.is_verified_badge = True
+                    updated = True
+                if not admin_user.profile:
+                    db.add(UserProfile(user_id=admin_user.id))
+                    updated = True
+                if updated:
+                    db.commit()
+                    logger.info("Synchronized default System Administrator credentials (admin@example.com).")
+
             if db.query(SystemPaymentSettings).count() == 0:
                 demo_settings = SystemPaymentSettings(
                     bkash_number="01700000000",

@@ -28,6 +28,7 @@ import ReceivedMessages from './pages/candidate/ReceivedMessages';
 import RecruiterInquiries from './pages/candidate/RecruiterInquiries';
 import PricingCheckout from './pages/subscription/PricingCheckout';
 import VerifyTalent from './pages/public/VerifyTalent';
+import PublicCertificate from './pages/public/PublicCertificate';
 import CompanyProfile from './pages/public/CompanyProfile';
 import CompanyProfileSettings from './pages/recruiter/CompanyProfileSettings';
 import TalentSearch from './pages/recruiter/TalentSearch';
@@ -149,7 +150,8 @@ function AppRoutes() {
         element={<Navigate to="/pricing" replace />}
       />
       {/* Public Cryptographic Credential Verification */}
-      <Route path="/verify-talent/:badgeId" element={<VerifyTalent />} />
+      <Route path="/verify/:badgeId" element={<PublicCertificate />} />
+      <Route path="/verify-talent/:badgeId" element={<PublicCertificate />} />
       {/* Public Employer Branding & Company Profile */}
       <Route
         path="/company/:companyId"
@@ -406,6 +408,16 @@ function AppRoutes() {
 
       <Route
         path="/admin"
+        element={
+          <ProtectedRoute requireAdmin={true}>
+            <DashboardLayout>
+              <AdminDashboard defaultTab="overview" />
+            </DashboardLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/dashboard"
         element={
           <ProtectedRoute requireAdmin={true}>
             <DashboardLayout>

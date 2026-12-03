@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useNotifications } from '../../context/NotificationContext';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
@@ -21,6 +22,7 @@ const AuthPage = ({ initialTab = 'login' }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login, register, googleLogin } = useAuth();
+  const { triggerToast } = useNotifications();
 
   // Form states
   const [fullName, setFullName] = useState('');
@@ -39,12 +41,12 @@ const AuthPage = ({ initialTab = 'login' }) => {
       navigate(from, { replace: true });
       return;
     }
-    if (user?.role === 'SUPER_ADMIN') {
-      navigate('/admin');
-    } else if (user?.role === 'RECRUITER') {
-      navigate('/recruiter');
+    if (user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN') {
+      navigate('/admin/dashboard', { replace: true });
+    } else if (user?.role === 'RECRUITER' || user?.role === 'SUBSCRIBER') {
+      navigate('/recruiter', { replace: true });
     } else {
-      navigate('/dashboard');
+      navigate('/dashboard', { replace: true });
     }
   };
 
@@ -53,10 +55,20 @@ const AuthPage = ({ initialTab = 'login' }) => {
     setError('');
     setLoading(true);
     try {
-      const user = await login(email, password);
+      const user = await login(email.trim(), password);
       redirectAfterAuth(user);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Invalid email or password.');
+      const message =
+        err.response?.data?.detail ||
+        (err.code === 'ECONNABORTED' || !err.response
+          ? 'Login failed. Check server connection.'
+          : 'Invalid email or password');
+      setError(message);
+      triggerToast?.({
+        type: 'error',
+        title: 'Sign In Failed',
+        message,
+      });
     } finally {
       setLoading(false);
     }

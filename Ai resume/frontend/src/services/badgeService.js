@@ -5,6 +5,14 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/
 
 export const badgeService = {
   /**
+   * Fetch real-time 80% threshold status and active badge for the candidate
+   */
+  async getCandidateBadgeStatus() {
+    const response = await api.get('/candidate/badges/status');
+    return response.data;
+  },
+
+  /**
    * Fetch all verified badges for the current candidate
    */
   async getCandidateBadges() {
@@ -16,8 +24,13 @@ export const badgeService = {
    * Public verification check (no auth header, safe for external public visitors)
    */
   async getPublicBadgeVerification(badgeId) {
-    const response = await axios.get(`${API_BASE_URL}/public/verify-badge/${encodeURIComponent(badgeId)}`);
-    return response.data;
+    try {
+      const response = await axios.get(`${API_BASE_URL}/public/verify/${encodeURIComponent(badgeId)}`);
+      return response.data;
+    } catch {
+      const fallbackResponse = await axios.get(`${API_BASE_URL}/public/verify-badge/${encodeURIComponent(badgeId)}`);
+      return fallbackResponse.data;
+    }
   },
 
   /**

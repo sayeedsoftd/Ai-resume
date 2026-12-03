@@ -3,6 +3,8 @@ from datetime import timedelta
 from typing import Optional, Union
 from fastapi import APIRouter, Depends, HTTPException, Body, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
+from starlette.concurrency import run_in_threadpool
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.api.deps import get_db, get_current_user
 from app.core.config import settings
@@ -61,13 +63,14 @@ def register_user(user_in: UserRegister, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login_user(
+async def login_user(
     login_data: Optional[UserLogin] = None,
     form_data: Optional[OAuth2PasswordRequestForm] = Depends(lambda: None),
     db: Session = Depends(get_db),
 ):
     """
     Authenticate user via JSON body or OAuth2 form, returning JWT access token with role & user info.
+    Uses threadpool offload for bcrypt password verification so the event loop is never locked.
     """
     email = None
     password = None
@@ -85,20 +88,34 @@ def login_user(
             detail="Email and password are required.",
         )
 
-    user = db.query(User).filter(User.email == email).first()
-    if not user or not verify_password(password, user.hashed_password):
+    normalized_email = email.strip().lower()
+
+    def _authenticate_sync():
+        found_user = (
+            db.query(User)
+            .filter(func.lower(User.email) == normalized_email)
+            .first()
+        )
+        if not found_user:
+            return None
+        if not verify_password(password, found_user.hashed_password):
+            return None
+        return found_user
+
+    user = await run_in_threadpool(_authenticate_sync)
+    if not user:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password.",
-            headers={"WWW-Authenticate": "Bearer"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid email or password",
         )
 
+    role_str = user.role.value if hasattr(user.role, "value") else str(user.role)
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     token = create_access_token(
         subject=user.id,
         expires_delta=access_token_expires,
         extra_claims={
-            "role": user.role.value if hasattr(user.role, "value") else str(user.role),
+            "role": role_str,
             "email": user.email,
         },
     )
@@ -106,9 +123,11 @@ def login_user(
     return TokenResponse(
         access_token=token,
         token_type="bearer",
-        role=user.role.value if hasattr(user.role, "value") else str(user.role),
+        role=role_str,
         user_id=user.id,
         full_name=user.full_name,
+        email=user.email,
+        is_admin=role_str in ["SUPER_ADMIN", "ADMIN"],
         is_verified_badge=user.is_verified_badge,
     )
 

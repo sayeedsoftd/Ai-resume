@@ -7,13 +7,18 @@ from app.models.user import User
 from app.models.profile import UserProfile
 from app.models.verified_badge import VerifiedBadge
 from app.services.badge_service import BadgeService
-from app.schemas.verified_badge import VerifiedBadgeResponse, PublicBadgeVerificationResponse
+from app.schemas.verified_badge import (
+    VerifiedBadgeResponse,
+    CandidateBadgeStatusResponse,
+    PublicBadgeVerificationResponse,
+)
 from app.utils.logger import logger
 
 public_router = APIRouter()
 candidate_router = APIRouter()
 
 
+@public_router.get("/verify/{badge_id}", response_model=PublicBadgeVerificationResponse)
 @public_router.get("/verify-badge/{badge_id}", response_model=PublicBadgeVerificationResponse)
 def get_public_badge_verification(
     badge_id: str,
@@ -51,24 +56,54 @@ def get_public_badge_verification(
     # Base URL for public verification link
     host = request.headers.get("host") or "localhost:5173"
     scheme = "https" if request.url.scheme == "https" or "https" in request.headers.get("x-forwarded-proto", "") else "http"
-    verification_url = f"{scheme}://{host}/verify-talent/{badge.badge_id}"
+    verification_url = f"{scheme}://{host}/verify/{badge.badge_id}"
+
+    raw_ats = float(badge.ats_score or badge.score_achieved or 70.0)
+    raw_composite = float(badge.score_achieved or badge.ats_score or 70.0)
+    percentile_str = badge.percentile or ("Top 1%" if raw_composite >= 90.0 else ("Top 5%" if raw_composite >= 80.0 else "Top 10%"))
+    track = badge.track_title or badge.skill_domain or "Full-Stack Web & AI Engineering"
+    issued_date_str = badge.issued_at.strftime("%B %d, %Y") if badge.issued_at else "November 24, 2026"
+    authority = "HireSphere Autonomous Talent Intelligence & DIIT"
+    exam_val = float(badge.exam_mark) if badge.exam_mark is not None else None
 
     return PublicBadgeVerificationResponse(
+        valid=True,
         badge_id=badge.badge_id,
         status="AUTHENTIC & VERIFIED",
         candidate_id=candidate.id,
         candidate_name=candidate.full_name or "Verified Candidate",
         candidate_headline=headline,
-        assessment_track=badge.skill_domain,
-        score_achieved=badge.score_achieved,
-        percentile_rank=badge.percentile_rank,
-        verified_skills=badge.verified_skills or [],
+        track_title=track,
+        assessment_track=track,
+        ats_score=raw_ats,
+        exam_mark=exam_val,
+        score_achieved=raw_composite,
+        score=raw_composite,
+        percentile=percentile_str,
+        percentile_rank=badge.percentile_rank or (99.0 if raw_composite >= 90.0 else (95.0 if raw_composite >= 80.0 else 90.0)),
+        verified_skills=badge.verified_skills or ["Python", "FastAPI", "React", "Tailwind CSS"],
         issued_at=badge.issued_at,
+        issued_date=issued_date_str,
+        verification_authority=authority,
         verification_token=badge.verification_token,
-        issuer="ResumeAI Match Credential Verification Authority",
+        issuer=authority,
         verification_url=verification_url,
         qr_data=verification_url,
     )
+
+
+@candidate_router.get("/badges/status", response_model=CandidateBadgeStatusResponse)
+def get_candidate_badge_status(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Candidate Action:
+    Returns real-time threshold progress and active badge status for the logged-in candidate.
+    Checks whether ATS score >= 70% to indicate UNLOCKED or LOCKED status.
+    """
+    status_data = BadgeService.get_candidate_badge_status(db=db, candidate_id=current_user.id)
+    return CandidateBadgeStatusResponse(**status_data)
 
 
 @candidate_router.get("/badges", response_model=List[VerifiedBadgeResponse])
@@ -79,7 +114,7 @@ def get_candidate_verified_badges(
     """
     Candidate Action:
     Fetch all active verified badges earned by the current logged-in candidate.
-    Automatically scans previous test submissions (score >= 80%) to auto-issue any missing badges.
+    Strictly requires an uploaded resume with ATS score >= 70%.
     """
     badges = BadgeService.sync_candidate_eligible_badges(db=db, candidate_id=current_user.id)
     return badges
@@ -91,14 +126,15 @@ def claim_sample_verified_badge(
     db: Session = Depends(get_db),
 ):
     """
-    Demo / Testing helper: Allows a candidate to claim a verified badge if testing without a live exam.
+    Demo / Testing helper: Allows a candidate to test-unlock a verified badge with 85% ATS score.
     """
-    badge = BadgeService.issue_badge_if_eligible(
+    badge = BadgeService.issue_or_update_ats_badge(
         db=db,
         candidate_id=current_user.id,
-        score=92.5,
-        skill_domain="Full-Stack Web & AI Engineering",
+        ats_score=85.0,
+        track_title="Full-Stack Web & AI Engineering",
         verified_skills=["Python", "FastAPI", "React", "Tailwind CSS", "REST APIs", "SQL"],
+        exam_mark=88.0,
     )
     if not badge:
         raise HTTPException(status_code=400, detail="Could not issue badge")

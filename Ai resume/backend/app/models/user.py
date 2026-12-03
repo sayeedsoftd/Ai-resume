@@ -71,3 +71,16 @@ class User(Base):
     def profile_picture(self) -> str | None:
         return self.photo_url
 
+    @property
+    def is_active(self) -> bool:
+        return True
+
+    @property
+    def is_admin(self) -> bool:
+        role_val = self.role.value if hasattr(self.role, "value") else str(self.role)
+        return role_val in ["SUPER_ADMIN", "ADMIN"]
+
+    @property
+    def is_superuser(self) -> bool:
+        return self.is_admin
+

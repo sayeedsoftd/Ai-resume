@@ -284,6 +284,19 @@ def submit_today_quiz(
     db.refresh(session)
     db.refresh(progress)
 
+    # Recalculate Verified Talent Badge Composite Score if unlocked (ATS >= 70%)
+    try:
+        from app.services.badge_service import BadgeService
+        total_q = max(1, len(questions))
+        quiz_pct = round((score_achieved / total_q) * 100.0, 1)
+        BadgeService.update_badge_with_exam_score(
+            db=db,
+            candidate_id=current_user.id,
+            exam_score=quiz_pct,
+        )
+    except Exception as badge_err:
+        logger.warning(f"Could not update candidate badge with daily quiz exam score: {badge_err}")
+
     logger.info(
         f"User #{current_user.id} finished daily quiz: {score_achieved}/{len(questions)} score, "
         f"+{xp_earned} XP, streak {progress.current_streak_days} days"
